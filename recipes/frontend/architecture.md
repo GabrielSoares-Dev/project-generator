@@ -90,6 +90,19 @@ Every screen that loads data handles three states with three standard organisms,
 
 A global handler (React `ErrorBoundary` plus `window` error and unhandled-rejection listeners; Angular `ErrorHandler`) sends every uncaught error to the backend at `POST /v1/client-errors`, which logs it like any other error, so frontend failures appear in the same cloud logs and trigger the same alerts. Source maps are uploaded at deploy so logged stack traces point to the original code. No third-party error tracker. Real-user monitoring (CloudWatch RUM / Firebase Performance) is an on-demand mechanism for when frontend performance becomes a concern.
 
+## Resilience
+
+A deploy takes the API down for a few seconds and replaces the hashed bundles while people keep the site open, so the frontend rides it out (the backend side is `recipes/backend/clean-architecture.md`, *Resilience*):
+
+- **Retry in the one HTTP file, never in the screens**:
+  - the file retries a request that never reached the API (`502`, `503`, or no response) up to 3 times, with exponential backoff and jitter (about 1 s, 2 s, 4 s), for every method;
+  - a GET is also retried on a timeout or `504`; a write is not, so nothing is created twice;
+  - no retry on a Problem Details error, any other `4xx` or `5xx`, `429`, or after the request is aborted;
+  - the caller sees only the final result, so the screens keep their error states unchanged;
+  - the query library keeps its own retry off, so attempts never multiply.
+- **A stale chunk reloads once**: when a lazy chunk fails to load (a page left open across a deploy), the app reloads the page once. A second failure within a short window shows the error state instead of reloading again.
+- Tests cover each case with MSW and fake timers.
+
 ## Visual identity
 
 Every screen follows the Derived Project's Brand Tokens (colors, typography, radii), set when the project is created and applied through the design system's theme. A ticket may attach a screenshot or sketch when a screen needs something specific.
