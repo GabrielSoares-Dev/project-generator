@@ -88,6 +88,38 @@ The stack is updated through the **Portainer API**, which Portainer CE serves: s
 
 The frontend's caller adds `build_args: VITE_API_URL=${{ vars.VITE_API_URL }}` and its own `image`. The Shared Workflow (`recipes/shared-workflows.md`) does, in order: build the `prod` target → push `deploy-YYYY-MM-DD.N` and `latest` → redeploy the stack through the Portainer API (find it by `portainer_stack`, keep its compose file and environment, `pullImage`), or POST the webhook when one is given → when `health_url` is set, poll it until it answers 200 and, for the backend, reports the new version → tag the commit and publish the GitHub Release. With `rollback_tag` it skips the build: it pulls that tag, pushes it as `latest` and updates the stack the same way.
 
+## Zero-downtime deploys (Docker Swarm)
+
+The stack above is a plain Compose stack: on every deploy Portainer stops the old container before it starts the new one, so the API is down for a few seconds (the frontend's retry of `recipes/frontend/architecture.md`, *Resilience*, hides most of it). When a project cannot afford even that, for example once real users are on it, run its stacks on a single-node **Docker Swarm**. It is part of Docker, adds a few MB of memory, and Portainer manages it the same way. The compose file changes in three places:
+
+```yaml
+services:
+  app:
+    image: <docker-hub-user>/<slug>-backend:latest
+    healthcheck: ...
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        order: start-first
+```
+
+- **No `container_name`** (Swarm names the tasks). The reverse proxy reaches the service by its name on the network.
+- **`order: start-first`**: the new task starts, passes its health check, and only then is the old one stopped. A task that fails its health check rolls back on its own.
+- A second process of the same image that must never run twice (a scheduler) keeps `replicas: 1` with `order: stop-first`.
+- **Networks**: shared networks (the reverse proxy's, the database's) are `overlay` with `--attachable`, so the containers of other stacks still join them.
+
+Two versions run side by side for a moment, which the expand-only migrations above already allow; the backend's graceful shutdown (`recipes/backend/clean-architecture.md`) finishes the requests in flight on the old task.
+
+The deploy workflow is unchanged: Portainer redeploys a Swarm stack through the same API, pulling the new image. To move an existing VPS, do it in one window, because every stack on the shared networks is briefly down:
+1. `docker swarm init`;
+2. recreate the shared networks as `overlay --attachable`;
+3. reconnect the reverse proxy and the database;
+4. recreate each stack as a Swarm stack from its updated compose file.
+
 ## What the VPS needs, once (listed for the user, `recipes/new-project.md`)
 
 - Docker and Portainer running; a stack per repository created from its `docker-compose.prod.yml`, with the variables of `.env.example` filled in the stack's environment; a Portainer **access token** (My account → Access tokens) stored as `PORTAINER_API_KEY` and Portainer's base URL (`https://<vps-ip>:9443`) as `PORTAINER_URL`, the port reachable from GitHub's runners. The images must exist on Docker Hub before a stack is created: the first DEPLOY run pushes them and fails at the Portainer step, the stacks are created from the pushed images, then DEPLOY runs again.
