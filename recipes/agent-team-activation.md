@@ -16,6 +16,7 @@ The scheduled tasks run as Claude Code cloud sessions in one environment of the 
 
 - `PROJECT_LOCAL=1` (the `project` script runs the commands in the session, not through Docker Compose);
 - the hosts the gates need beyond the package registries: `vuln.go.dev` for a Go backend's `audit`;
+- the agents channel of Ensemble (agent-team v0.8.0 or later, ensemble-backend ADR-0036), optional: the variables `ENSEMBLE_API_URL=https://api.ensemble.gstech.tech` and `ENSEMBLE_AGENT_TOKEN`, and the host `api.ensemble.gstech.tech`. The token is the project's, one for all its repositories, generated in Ensemble's Settings › Agents › Canal dos agentes and shown once; it goes in the environment as a variable, never in a repository. With it, each run claims through Ensemble and reports its steps, verdict and handoff live; without it, or while Ensemble is down, the agents fall back to comments alone. The project's row in that card turns to "Recebendo eventos" after the next run; while it says "Aguardando eventos", check the variables and the host. Revoking the token there turns the channel off at once;
 - a setup script, run as root from the folder that holds the checkouts, that skips a repository that is not there. For a Go backend and a React frontend:
 
 ```bash
