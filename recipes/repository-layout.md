@@ -56,6 +56,8 @@ The generated `.claude/settings.json` blocks what an autonomous agent must never
 - no reading `.env` files or secrets;
 - no triggering the deploy workflows.
 
+The run's steps reach Ensemble through two more hooks of `.claude/settings.json`, `PostToolUse` and `PostToolUseFailure` of Bash, which call agent-team's `ensemble-event.sh hook` (`recipes/agent-rules.md`).
+
 The rules live in `permissions.deny` and in a `PreToolUse` hook, `.claude/hooks/guardrails.sh` (`recipes/agent-rules.md`). The hook is the vendored `git-guardrails-claude-code` script adapted: the original blocks every `git push`, but an Autonomous Run must push its own branch to open a pull request, so only pushes to `main`, force pushes and branch deletions are blocked. To verify during construction: how the agent's pull requests appear on GitHub (author), to see whether a required approval from the human can be added on top of these rules.
 
 Web frontend and mobile app repositories have the same files, with their own architecture and conventions; the web frontend has a dev container too, the mobile app has none (it runs on the host).
