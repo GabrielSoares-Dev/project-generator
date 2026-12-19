@@ -78,5 +78,5 @@ Confirmed in the backend recipes (Java, PHP, Node, Go); frontend and mobile vers
 | PHP | Pint, PHPMD | PHPStan at max level (Larastan on Laravel) | PHPUnit + Mockery + coverage | Deptrac |
 | React | ESLint + Prettier | `tsc --noEmit` | Vitest + Testing Library + MSW | dependency-cruiser or eslint-plugin-boundaries |
 | Mobile (Expo) | ESLint + Prettier, eslint-plugin-react-native-a11y | `tsc --noEmit` | Jest (`jest-expo`) + React Native Testing Library + MSW; Maestro in CI | dependency-cruiser |
-| Angular | ESLint (angular-eslint) + Prettier | `ng build` / `tsc` strict | Vitest or Jest + Testing Library + MSW | dependency-cruiser or eslint-plugin-boundaries |
+| Angular | ESLint (angular-eslint, template accessibility) + Prettier, jscpd | `ng build` (strict templates) + `tsc` on the specs | Vitest (CLI `unit-test` builder) + Testing Library + MSW | dependency-cruiser |
 | Terraform | `terraform fmt -check`, TFLint | `terraform validate` | — | — |

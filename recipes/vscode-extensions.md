@@ -34,7 +34,7 @@ Repositories that hold Terraform (the backend) add **HashiCorp Terraform**, `has
 | Stack | Extensions |
 |---|---|
 | **React** | ESLint `dbaeumer.vscode-eslint`; Prettier `esbenp.prettier-vscode`; Vitest `vitest.explorer`; Tailwind CSS IntelliSense `bradlc.vscode-tailwindcss`. |
-| **Angular** | Angular Language Service `Angular.ng-template`; ESLint `dbaeumer.vscode-eslint`; Prettier `esbenp.prettier-vscode`; Vitest `vitest.explorer` (or Jest `orta.vscode-jest` when the project uses Jest). |
+| **Angular** | Angular Language Service `Angular.ng-template`; ESLint `dbaeumer.vscode-eslint`; Prettier `esbenp.prettier-vscode`; Vitest `vitest.explorer`. `.vscode/settings.json` formats on save with Prettier and has ESLint validate `typescript` and `html` (the templates). |
 | **Mobile (Expo)** | Expo Tools `expo.vscode-expo-tools`; ESLint `dbaeumer.vscode-eslint`; Prettier `esbenp.prettier-vscode`; Jest `orta.vscode-jest`; Tailwind CSS IntelliSense `bradlc.vscode-tailwindcss` (NativeWind). |
 
 ## Rules
