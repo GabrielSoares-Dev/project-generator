@@ -37,8 +37,8 @@ public class CreateRoleUseCase {
 ## Component shape (frontend)
 
 - **One component per file.** (`react/no-multi-comp`; angular-eslint)
-- **Components are dumb**: screens are split into sections, every component receives its data through props, and the data access, calls and screen rules live in the page's own `hooks/` folder (React hooks; Angular services with signals), which returns the props of each section. Very small UI-only logic (at most 5 statements in the component function) may stay in the component. Types live in `types/` folders, never in the component or hook file. (ESLint `max-statements` and the type selectors, dependency-cruiser rule 3)
-- **No logic in templates / JSX**: complex conditions and computations become a descriptively named variable or function before the `return`, or a `computed()`. (review; `@angular-eslint/template/no-call-expression`)
+- **Components are dumb**: screens are split into sections, every component receives its data through props, and the data access, calls and screen rules live in the page's own `hooks/` folder (React hooks; Angular: the page's `data/` injection function returning signals), which returns the props of each section. Very small UI-only logic (at most 5 statements in the component function) may stay in the component. Types live in `types/` folders, never in the component or hook file. (ESLint `max-statements` and the type selectors, dependency-cruiser rule 3)
+- **No logic in templates / JSX**: complex conditions and computations become a descriptively named variable or function before the `return`, or a `computed()`. (review; Angular: `template/cyclomatic-complexity` and `template/conditional-complexity`, since every signal read is a call and `no-call-expression` would ban them)
 - **At most 5 props / inputs**; beyond that, group them into an object or split the component. (custom ESLint rule / review)
 - **No prop drilling past 2 levels**: use feature state or context instead. (review)
 - **Fixed order inside a component**: hooks / injections → derived state → handlers → effects → render, so it reads top to bottom like a use case. (review)

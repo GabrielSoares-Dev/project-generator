@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** the code gates, each gate failing once, the hooks, the `prod` image and hot reload are proven; the agent-team pull request is open; the dev container in VS Code and a run with a frontend are pending
+**Status:** the code gates, each gate failing once, the hooks, the `prod` image and hot reload are proven; the agent-team pull request is merged; the dev container in VS Code is pending
 
 - [x] `recipes/backend/java.md` has *Status* and *Generating the project (Quarkus)*, proven by a run (`life-control-backend`, 2026-12-19)
 - [x] `project lint`, `typecheck`, `arch` (10 rules), `coverage` (80% of lines, branches and methods on domain + application), `test:integration` (13 tests on real PostgreSQL 18), `openapi:check` and `audit` pass one by one, and `./project check` as a whole (61 s), typed on the host (it hands the command to Docker)
@@ -14,7 +14,7 @@
 - [x] `recipes/new-project.md`, `recipes/vps-deploy.md`, `recipes/agent-rules.md`, `recipes/quality-gates.md`, `recipes/vscode-extensions.md` and `.claude/skills/new-project/SKILL.md` name Java Quarkus where they name PHP, Node and Go
 - [x] agent-team's Dev backend carries the Quarkus standards: a pull request in `GabrielSoares-Dev/agent-team` updating the Java column of `roles/dev-backend.md`: GabrielSoares-Dev/agent-team#90
 - [ ] The dev container opened in VS Code
-- [ ] The two repositories together in a headless browser: no Angular recipe exists yet (the draft asks for Angular), and React with a Quarkus backend was not generated in this run
+- [x] The two repositories together in a headless browser: proven with the Angular frontend of `.scratch/angular-frontend/` (2026-12-19), dev servers and production images
 
 ## Decisions taken in the run (to confirm in review)
 

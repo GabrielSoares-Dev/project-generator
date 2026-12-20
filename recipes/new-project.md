@@ -44,7 +44,7 @@ Asked in the user's language, in three groups (identity, product, technology), a
 | Monthly budget, alert email | an amount, an email | free text | recorded in the plan and the ADRs for the later cloud phase; nothing is created |
 | Repositories | backend, web frontend, mobile app | backend and web frontend | what is generated; mobile: not yet available |
 | Backend | language and variant | PHP with Laravel; Node with the custom stack (Fastify, Drizzle, `recipes/backend/node.md`); Java with Quarkus (`recipes/backend/java.md`); Go (learning stack, only when the user asks for it, `recipes/backend/go.md`) | Java with Spring Boot or plain, Quarkus native and Java on Lambda; Node with NestJS or plain, and Node on Lambda: not yet available |
-| Frontend | framework and design system | React with shadcn/ui | Angular: not yet available |
+| Frontend | framework and design system | React with shadcn/ui (`recipes/frontend/react.md`); Angular with spartan/ui (`recipes/frontend/angular.md`) | Angular with Angular Material or SSR: not yet available |
 | Database | engine | PostgreSQL | MySQL, DynamoDB, Firestore: not yet available |
 | Authentication | own JWT or an external provider | none generated yet | own JWT, Cognito, Firebase Auth, Auth0, Clerk: not yet available |
 | Extra mechanisms, SSR or BFF | queue, events, files, email, cache, SSR | none | not yet available |
