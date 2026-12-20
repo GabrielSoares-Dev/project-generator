@@ -29,9 +29,11 @@
 | Unit and integration suites by folder (`shared/`, pages' `data/` vs the rest) | every Angular test is `.spec.ts` |
 | No `@angular-eslint/template/no-call-expression` | every signal read is a call; template complexity rules instead |
 | jscpd ignores import statements | two specs with the same imports counted as a clone |
+| Shared client state is a root service with signals, no NgRx | the user's choice: signals cover what Zustand does in React |
 | `@emnapi/*` pinned to 1.x through `overrides` | an optional wasm binding of `@angular/build` pulls an alpha its own runtime rejects as a peer |
 
 ## Progress
 
 - 2026-12-19: the user asked for the Angular recipe after the Java Quarkus one, answering: spartan/ui, the current style guide, TanStack Query for Angular if stable with signals, and `life-control-frontend` against the Quarkus backend as the proof. Run in a sandbox whose proxy re-signs TLS (the Node image got the proxy's CA: not part of the project).
+- 2026-12-20: the user dropped NgRx and kept SSR out for now. A throwaway `FiltersStore` proved the signals store and found that rule 3 of dependency-cruiser (React's too) blocked a store from importing its own `types/`, and that `state/` specs fell into the integration suite.
 - Learned: Angular 22 defaults to OnPush and deprecates `withFetch()`; `provideTanStackQuery` takes a factory; MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`; rxjs `timer` uses `setInterval`; ESLint 10 needs `@eslint/js` installed explicitly; spartan's CLI prompts without `components.json`; stripping `^` from `package.json` and reinstalling downgrades to each range's lowest version.

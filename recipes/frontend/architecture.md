@@ -59,7 +59,7 @@ Every rule is checked by the architecture-validation gate (`recipes/quality-gate
 
 1. **Visual hierarchy**: each level of `components/` imports only from the levels below it. Atoms import nothing from `components/`; molecules use atoms; organisms use molecules and atoms; templates use organisms, molecules and atoms.
 2. **Atoms, molecules and templates are purely visual**: no business state, no API calls. They receive data through props/inputs.
-3. **Only the `hooks/` folders of `pages` (Angular: their `data/` folders) use `services/` and `state/`**: that is where the UI meets data; components never do.
+3. **Only the `hooks/` folders of `pages` (Angular: their `data/` folders) use `services/` and `state/`**: that is where the UI meets data; components never do. Inside `state/`, a store may import its own folder (its `types/`).
 4. **Only `services/` uses `shared/http`**: components and hooks never call the API directly, only through the call functions.
 5. **`shared/` imports nothing from the rest of the app**: it sits at the bottom, and every other folder may use it.
 

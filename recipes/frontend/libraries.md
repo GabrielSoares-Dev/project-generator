@@ -9,7 +9,7 @@ The default libraries every frontend Stack Recipe starts from. Versions follow t
 | SSR, only when needed (ADR-0007) | React Router framework mode | `@angular/ssr` |
 | Routing | React Router | built-in Router |
 | Server data | TanStack Query, called in the page's own hook over the call functions orval generates (orval generates no Query hooks) | TanStack Query for Angular (`@tanstack/angular-query`, signals), called in the page's own `data/` function over the `HttpClient` services orval generates |
-| Client state | Zustand, only when needed | signals; NgRx SignalStore when it gets complex |
+| Client state | Zustand, only when needed | a root service holding signals (`state/<feature>/<feature>-store.ts`), only when needed; no library (`recipes/frontend/angular.md`, item 12) |
 | HTTP (`shared/http`) | axios with interceptors | HttpClient with functional interceptors (fetch is the default backend) |
 | API client generation (ADR-0008) | orval | orval |
 | Forms | React Hook Form | Reactive Forms |
