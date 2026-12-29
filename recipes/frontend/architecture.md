@@ -117,3 +117,13 @@ Every screen follows the Derived Project's Brand Tokens (colors, typography, rad
   - **mocks only at the edges**: the API through MSW (with the orval-generated mocks) and, on mobile, native modules; never the app's own components, hooks or `state/`;
   - **test data builders** in a shared test helpers folder;
   - **test what the user sees**: Testing Library queries by text and accessible role, never by CSS class or internal id.
+
+## The module map
+
+Every frontend has `.agents/modules.json` (`recipes/repository-layout.md`, *The module map*), and the layout above decides its patterns. The framework recipes give the exact paths (*The module map* in `react.md` and `angular.md`).
+
+- **A module is a domain of the product's screens**: its pages (`src/pages/<page>/**`, with their hooks, sections and types), its `state/<feature>/**`, and the components named after it. Components live in kebab-case folders under the Atomic Design levels, so a domain's components share a **name prefix**: `src/components/molecules/order-*/**` and `src/components/organisms/order-*/**` (one pattern per level; `src/components/*/order-*/**` covers every level, but then `atoms/` must not hold a component with that prefix). A component used by several domains belongs to the domain that created it, or to `core` when it has no domain; tests sit next to the code, so the same patterns cover them.
+- **`ui`** holds `src/components/atoms/**`, the design-system components; **`core`** holds the bootstrap and providers, the templates (page layouts), `src/types/**` and the generic `shared/` folders (`http`, `utils`, `types`, `constants`, `hooks`).
+- **`shared`**: `openapi/openapi.json` and the generated client (`src/services/**`), the router, the translation files (`src/shared/messages/**`), the global CSS (`src/index.css` in React, `src/styles.css` in Angular), `docs/**`, `design/**`, `public/**` and the repository tooling (`*`, `docker/**`, `scripts/**`, `.devcontainer/**`, `.vscode/**`).
+- **`exclusive`**: `config` (the build-time configuration and `.env.example`). A frontend has no migrations, so it has no `migrations` group.
+- **`tests`**: the test setup and helpers (`src/test/**`). **`generated`**: `openapi/openapi.json`, `src/services/**`, `pnpm-lock.yaml`.

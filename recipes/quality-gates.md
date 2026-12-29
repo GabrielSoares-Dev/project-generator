@@ -16,6 +16,7 @@ Every repository runs **all** of the following gates **whenever its stack has a 
 | **Architecture validation** | The dependency rules of the architecture hold, checked by a tool rather than by review. |
 | **Bundle size** (frontend) | Initial bundle at most 500 KB (warning) / 1 MB (error): Angular budgets, size-limit in React. |
 | **Dependency audit** | `pnpm audit` (or the language's equivalent) blocks high and critical vulnerabilities. Known, unfixable or non-applicable ones go in a versioned allowlist, each entry with a reason and an expiry date; a small script over the package manager's JSON report applies it and also fails when an entry has expired. |
+| **Module map** | Every tracked file is in exactly one module of `.agents/modules.json`, or in its `shared`, `exclusive`, `tests` or `generated` lists, and the map has a valid shape (`project modules:check`, agent-team's `modules-check.js`, the same in every stack; ensemble-backend ADR-0038). A new folder fails the gate until the same pull request adds it to the map, so Ensemble's parallel tickets never run on a stale map. A repository without a map skips it. |
 | **IaC checks** | When the repository holds Terraform: format, validate and lint. |
 
 ## Local hooks
