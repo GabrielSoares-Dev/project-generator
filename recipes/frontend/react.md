@@ -41,6 +41,16 @@ The React web frontend Stack Recipe. It follows `recipes/frontend/architecture.m
 
 The generator's `.claude/skills/new-project/tools/check-page.cjs` does this: run it with the `zenika/alpine-chrome:with-puppeteer` image (`--entrypoint node`, `NODE_PATH=/usr/src/app/node_modules`, `TARGET_URL` set, the output folder mounted at `/out` where the screenshot lands, `--add-host host.docker.internal:host-gateway`). Tests with a mocked API prove the screens; only a real browser proves the two repositories work together. With the backend and the dev server running, open the home page in headless Chrome (Puppeteer), wait for the content, print the visible text and the console messages, and take a phone-sized screenshot. The page must show the version the backend returned and the console must have no errors or warnings. A browser that runs in a container reaches the host as `host.docker.internal`: add that origin to the backend's `CORS_ALLOWED_ORIGINS` and to Vite (`__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`) for the check, and point `VITE_API_URL` at it.
 
+## The module map
+
+`.agents/modules.json` (`recipes/repository-layout.md` and `recipes/frontend/architecture.md`, *The module map*):
+
+- **A module** `order`: `src/pages/order/**` (and every other page of the domain, `src/pages/order-details/**`), `src/components/molecules/order-*/**`, `src/components/organisms/order-*/**`, `src/state/order/**` when the domain has client state. A page or component of another prefix that belongs to the domain is listed by its folder.
+- **`ui`**: `src/components/atoms/**`. **`core`**: `src/*` (`main.tsx`, `providers.tsx`, `error-reporting.ts`, `vite-env.d.ts` and their tests), `src/types/**`, `src/components/templates/**`, `src/shared/http/**`, `src/shared/utils/**`, `src/shared/types/**`, `src/shared/hooks/**`, `src/shared/constants/**`, and the pages that are no domain's (`src/pages/home/**` of a new project, `src/pages/not-found/**`).
+- **`shared`**: `*`, `openapi/openapi.json`, `src/services/**`, `src/router.tsx`, `src/index.css`, `src/shared/messages/**`, `docs/**`, `design/**`, `public/**`, `docker/**`, `scripts/**`, `.devcontainer/**`, `.vscode/**`. `src/router.tsx` and `src/index.css` are also matched by `core`'s `src/*`, which is fine: a file in a module and a list.
+- **`exclusive`**: `config` `[".env.example", "src/shared/config/**"]` (the second only when the project has a configuration module).
+- **`tests`**: `src/test/**`. **`generated`**: `openapi/openapi.json`, `src/services/**`, `pnpm-lock.yaml`.
+
 ## Dev commands
 
-The `project` script maps each command to the `package.json` script of the same name (`recipes/dev-commands.md`); `test:unit` and `test:integration` are the two Vitest projects, `audit` is `pnpm run audit`, and `size` builds and runs size-limit.
+The `project` script maps each command to the `package.json` script of the same name (`recipes/dev-commands.md`); `test:unit` and `test:integration` are the two Vitest projects, `audit` is `pnpm run audit`, and `size` builds and runs size-limit. `check` runs `modules:check` first (in the script itself, `recipes/dev-commands.md`, *The module map check*), then the `check` script, then `agents:check`.

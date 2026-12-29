@@ -252,3 +252,13 @@ tests/
 
 - **Unit tests** cover `domain` and `application`, mocking the ports. These two layers must reach 80% coverage; CI fails below it. `infra` is excluded from the threshold.
 - **Integration tests** are mandatory. They call the HTTP API end to end against the same database engine used in production, started in a container (ADR-0003). In-memory substitutes are not used.
+
+## The module map
+
+Every backend has `.agents/modules.json` (`recipes/repository-layout.md`, *The module map*), and the layout above decides its patterns. The language recipes give the exact paths (*The module map* in each).
+
+- **A module is a feature of the tree above**, the same name in every layer: `useCases/<feature>/`, `dtos/*/<feature>/`, `validators/<feature>/`, `repositories/<feature>/` and the tests under them are one `**/<feature>/**` pattern in the language's folder casing. The flat folders (`entities/`, `enums/`, `exceptions/`, `controllers/`, `models/`, `services/`, the repository ports) hold files named after the feature, covered by a prefix (`**/Role*`, or `**/role.go` and `**/role_*` in snake_case); the integration tests' `<feature>Controller/` folder gets its own pattern. A file of a flat folder whose name does not start with its feature (`CreateRoleInput`) is listed by path.
+- **`core`** holds the platform code of every backend: the entry point, the bootstrap, the global exception handler and Problem Details, `infra/http/filters/`, `domain/exceptions/`, the logger port and service, and the `health` and `clientError` features. Its patterns name those files and folders, starting with `**/` so that the same pattern covers their tests (`**/infra/http/filters/**` matches `tests/unit/infra/http/filters/…`); `infra/config/` and `application/services/` also receive domain files, so they are never a `core` folder pattern.
+- **`shared`**: `openapi.json`, the composition root or DI wiring, the `ErrorCode` enum and its details map (with a pattern that also covers their tests, `**/ErrorCode*`), the router where the framework has one, the translation files, the development seed, `docs/**` and the repository tooling (`*`, `docker/**`, the scripts and tool folders, `.devcontainer/**`, `.vscode/**`).
+- **`exclusive`**: `migrations` (the migrations folder with its journal, and the SQL queries a query generator reads) and `config` (the configuration loader, `.env.example`, `stack.env.example`).
+- **`tests`**: the helpers, builders, fixtures and the test application. **`generated`**: `openapi.json`, the lock files, generated mocks and query code.

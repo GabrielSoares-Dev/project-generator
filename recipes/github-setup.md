@@ -18,10 +18,10 @@ jobs:
   ci:
     uses: GabrielSoares-Dev/workflows/.github/workflows/project-ci.yml@1.1
     with:
-      gates: lint typecheck arch coverage test:integration audit openapi:check
+      gates: modules:check lint typecheck arch coverage test:integration audit openapi:check
 ```
 
-The backend's `gates` are `lint typecheck arch coverage test:integration audit openapi:check`. The frontend's are `lint typecheck arch coverage audit size openapi:check`, plus `backend_repository: <owner>/<slug>-backend` under `with:` and `secrets: backend_read_token: ${{ secrets.BACKEND_READ_TOKEN }}` (`recipes/frontend/react.md`, item 15, passes `BACKEND_REPOSITORY` and `GITHUB_TOKEN` into the container). The job names the required checks refer to are `ci / pr-rules` and `ci / gates`.
+The backend's `gates` are `modules:check lint typecheck arch coverage test:integration audit openapi:check`. The frontend's are `modules:check lint typecheck arch coverage audit size openapi:check`, plus `backend_repository: <owner>/<slug>-backend` under `with:` and `secrets: backend_read_token: ${{ secrets.BACKEND_READ_TOKEN }}` (`recipes/frontend/react.md`, item 15, passes `BACKEND_REPOSITORY` and `GITHUB_TOKEN` into the container). The job names the required checks refer to are `ci / pr-rules` and `ci / gates`.
 
 ## The agent team workflows
 

@@ -144,8 +144,9 @@ The **adopt mode** of `/new-project` works on one existing repository and never 
    - the CI caller `ci.yml` and `agent-paths.yml` (`recipes/github-setup.md`);
    - `CLAUDE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/conventions.md` and `.github/ISSUE_TEMPLATE/ticket.md` from `recipes/agent-rules.md`, describing the code as it is;
    - one ADR in `docs/adr/` per place where the repository differs from the recipe, saying the agents follow the repository there;
-   - the agent team as in `recipes/agent-rules.md` (*The agent team*): `.agents/config.json` with the answers' kind and models, then `agents-install`.
-3. It runs `./project check` and `project agents:check` on the branch. A test that already failed on `main` stays as it is and becomes an issue in the repository; it is never skipped or deleted.
+   - the agent team as in `recipes/agent-rules.md` (*The agent team*): `.agents/config.json` with the answers' kind and models, then `agents-install`;
+   - the module map, `.agents/modules.json`, written around the code as it is (`recipes/repository-layout.md`, *The module map*): one module per domain the code already has, its folders and file prefixes as they are named, until `project modules:check` passes.
+3. It runs `./project check`, `project modules:check` and `project agents:check` on the branch. A test that already failed on `main` stays as it is and becomes an issue in the repository; it is never skipped or deleted.
 4. It creates the team's labels (`agents-labels`) and opens the pull request `chore(agents): install the agent team`. The pull request is a draft when a check failed, with the reason in its description. It is never merged by the Generator.
 5. Each `missing` finding becomes an issue in the repository, labelled `needs-triage`.
 6. The end is a reply with the pull request's URL and the activation checklist of `recipes/agent-team-activation.md` for this repository. The Generator then closes the issue as completed.

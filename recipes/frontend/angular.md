@@ -48,6 +48,10 @@ Generatable end to end with **spartan/ui** as the design system, for the VPS tar
 
 `.claude/skills/new-project/tools/check-page.cjs`, as in `recipes/frontend/react.md`: it waits for a `dl` or a `[role=alert]`, so the first screen shows the version in a description list (`<dl><dt>Versão</dt><dd>1.0.0</dd></dl>`). Proven twice: the two dev servers (`ng serve` and Quarkus dev mode) and the two production containers (the frontend image built with `API_URL` the backend's published port, the backend's `CORS_ALLOWED_ORIGINS` `http://localhost:4200`), each time `/` and a deep link showing the backend's version with no console error or warning. A browser in a container reaches the host as `host.docker.internal` (React's note); with `--network host` it reaches `localhost` directly.
 
+## The module map
+
+`.agents/modules.json` as React's (`recipes/frontend/react.md`, *The module map*), with Angular's files: a module is `src/pages/order/**` with its `data/` folder, `src/components/molecules/order-*/**`, `src/components/organisms/order-*/**` and `src/state/order/**`; `ui` is `src/components/atoms/**` and `src/spartan/**`; `core` is `src/*` (`main.ts`, `root.ts`, `app-config.ts`, `error-reporting.ts`, `index.html`), `src/types/**`, `src/components/templates/**` and the generic `src/shared/` folders; `shared` adds `src/routes.ts` and `src/styles.css` in place of the router and CSS of React; `exclusive` `config` is `[".env.example", "src/types/build-constants.d.ts"]`; `tests` is `src/test/**`.
+
 ## Dev commands
 
-The `project` script maps each command to the `package.json` script of the same name (`recipes/dev-commands.md`); `test:unit` and `test:integration` are the `unit` and `integration` configurations of the unit-test builder, `audit` is `pnpm run audit`, and `size` is the production build with its budgets.
+The `project` script maps each command to the `package.json` script of the same name (`recipes/dev-commands.md`); `test:unit` and `test:integration` are the `unit` and `integration` configurations of the unit-test builder, `audit` is `pnpm run audit`, and `size` is the production build with its budgets. `check` runs `modules:check` first (in the script itself, `recipes/dev-commands.md`, *The module map check*), then the `check` script, then `agents:check`.

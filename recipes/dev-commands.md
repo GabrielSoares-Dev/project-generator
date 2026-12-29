@@ -23,7 +23,8 @@ Every repository `/new-project` creates has a `project` script at its root: one 
 | `project arch` | Architecture validation. |
 | `project audit` | Dependency audit. |
 | `project size` | Build and check the initial bundle size (frontend and mobile). |
-| `project check` | **Every Quality Gate that can run locally**, in the order CI runs them, stopping at the first failure, then `agents:check`. If `check` passes, the pull request's gates pass. |
+| `project modules:check` | Fail when a tracked file is in no module and no list of `.agents/modules.json`, or in two modules, or when the map is invalid; skip, successfully, when the repository has no map (`node .agents/skills/module-map/modules-check.js`, *The module map check* below). |
+| `project check` | **Every Quality Gate that can run locally**, in the order CI runs them, stopping at the first failure: `modules:check` first, then the stack's gates, then `agents:check`. If `check` passes, the pull request's gates pass. |
 | `project db:migrate` | Apply pending migrations (backend). |
 | `project db:seed` | Run the development seed (backend). |
 | `project db:reset` | Drop the local database, migrate and seed (backend). Local data only. |
@@ -33,6 +34,25 @@ Every repository `/new-project` creates has a `project` script at its root: one 
 | `project agents:update <tag>` | Move to another agent-team release: the version in `.agents/config.json` and in the agent team's workflows, then render it (`--update <tag>`); the result is a pull request like any other. |
 | `project agents:check` | Fail when a rendered agent file differs from the pinned agent team (`--check`); part of `project check`. |
 | `project help` | List the commands. |
+
+## The module map check
+
+`project modules:check` runs agent-team's check (v0.10.0 or later, ensemble-backend ADR-0038) over the repository's module map (`recipes/repository-layout.md`, *The module map*). It lives in the `project` script itself, beside the `agents:*` commands, in every stack, because its tool comes from the agent team and not from the stack's package manager:
+
+```sh
+modules:check)
+  if [ -f .agents/skills/module-map/modules-check.js ]; then
+    node .agents/skills/module-map/modules-check.js "$@"
+  else
+    echo "modules:check: the agent team is not installed, skipped"
+  fi ;;
+```
+
+- **Before the agent team is installed** (the first gate runs of `/new-project`, a repository pinned to a release older than v0.10.0) the checker is not there, so the command prints that it skipped and exits `0`, as `check` does for `agents:check`.
+- **Exit codes**: `0` when every tracked file is in exactly one module or in a list, and also when `.agents/modules.json` does not exist (it prints that it skipped); `1` naming each problem (invalid JSON or shape, a file in no pattern, a file in two modules); `2` on a wrong argument or when `git ls-files` fails. The script passes them through unchanged.
+- **Where it runs**: like every other command, inside the `dev` container, or on the host with `PROJECT_LOCAL=1` (the cloud session, a frontend without Docker). It needs **Node 18 or later and Git**, nothing else: the script has no dependency and reads the file list with `git ls-files`. The Node backend, the web frontends and mobile already have both. **Stacks whose `dev` image has no Node** (PHP, Go, Java) copy the official binary into the `dev` stage, pinned to the same LTS major as the frontend: `COPY --from=node:<LTS major>-trixie-slim /usr/local/bin/node /usr/local/bin/node`, one layer of about 120 MB, never in the `prod` stage. All three `dev` images are glibc based (Debian FrankenPHP, `golang:<version>-trixie`, Ubuntu Temurin) and already carry Git, so the binary runs as it is. A separate `node:<major>-alpine` container was rejected: the command would need Docker inside the `dev` container (CI's gates and the dev container run there), and the Alpine image has no Git.
+- **First in `check`**: it reads only the file list and the map, needs no build, no dependency install and no database, and takes under a second, while the stack's gates take minutes; its failure is fixed in the map, not in the code, so it should not wait behind the tests. It is also the first entry of the CI caller's `gates` (`recipes/github-setup.md`), so `check` and CI keep the same order. It is not in the Lefthook hooks: CI and `check` are enough, and the map is changed in the same pull request as the folder.
+- **Prove it** when the repository is generated: `./project modules:check` passes on the new map; a tracked file outside every pattern (`git add` of an empty `src/stray.txt`, or the stack's equivalent) makes it exit `1` naming the file; the file is removed and it passes again.
 
 ## README
 
